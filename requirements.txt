@@ -1,0 +1,11 @@
+# Telegram Voice Message Scraper Dependencies
+# Install with: pip install -r requirements.txt
+
+# Telegram MTProto client - chosen for efficient pagination and bulk downloads
+telethon>=1.36.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# Optional: For faster cryptography operations (recommended)
+cryptg>=0.4.0
