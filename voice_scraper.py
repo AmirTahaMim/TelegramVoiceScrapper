@@ -43,12 +43,15 @@ if TYPE_CHECKING:
     from telethon.tl.types import Message
 
 # =============================================================================
-# TARGET CHANNEL CONFIGURATION
+# CONFIGURATION
 # =============================================================================
 
 # Set your target channel ID here (numeric ID, can be negative for supergroups)
 # Example: -1001234567890
 CHANNEL_ID: int = -1001234567890  # <-- CHANGE THIS TO YOUR CHANNEL ID
+
+# Download directory for voice messages
+DOWNLOAD_DIR: str = "voice_messages"  # <-- CHANGE THIS IF NEEDED
 
 
 # =============================================================================
@@ -154,7 +157,7 @@ class Config:
             api_id=api_id,
             api_hash=api_hash,
             session_name=os.getenv("SESSION_NAME", "voice_scraper_session"),
-            download_dir=Path(os.getenv("DOWNLOAD_DIR", "voice_messages")),
+            download_dir=Path(DOWNLOAD_DIR),
             max_retries=int(os.getenv("MAX_RETRIES", "3")),
             retry_delay_base=float(os.getenv("RETRY_DELAY_BASE", "2.0")),
         )
