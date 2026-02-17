@@ -43,6 +43,15 @@ if TYPE_CHECKING:
     from telethon.tl.types import Message
 
 # =============================================================================
+# TARGET CHANNEL CONFIGURATION
+# =============================================================================
+
+# Set your target channel ID here (numeric ID, can be negative for supergroups)
+# Example: -1001234567890
+CHANNEL_ID: int = -1001234567890  # <-- CHANGE THIS TO YOUR CHANNEL ID
+
+
+# =============================================================================
 # LOGGING CONFIGURATION
 # =============================================================================
 
@@ -166,10 +175,10 @@ class FileManager:
     - Atomic file operations to prevent corruption
     """
 
-    # Pattern: messageid-YYYY-MM-DD-HH:MM:SS.ogg
-    # Note: Colons in filenames may cause issues on Windows
+    # Pattern: messageid_YYYY-MM-DD_HH-MM-SS.ogg
+    # Uses underscores and hyphens for cross-platform compatibility
     FILENAME_PATTERN = re.compile(
-        r"^(\d+)-(\d{4})-(\d{2})-(\d{2})-(\d{2}):(\d{2}):(\d{2})\.ogg$"
+        r"^(\d+)_(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})\.ogg$"
     )
 
     # Minimum valid OGG file size (header + minimal data)
@@ -245,10 +254,10 @@ class FileManager:
 
     def generate_filename(self, message_id: int, date: datetime) -> str:
         """
-        Generate filename in the required format.
+        Generate filename in cross-platform compatible format.
 
-        Format: messageid-YYYY-MM-DD-HH:MM:SS.ogg
-        Example: 12345-2024-01-25-14:32:18.ogg
+        Format: messageid_YYYY-MM-DD_HH-MM-SS.ogg
+        Example: 12345_2024-01-25_14-32-18.ogg
 
         Args:
             message_id: Telegram message ID.
@@ -257,7 +266,7 @@ class FileManager:
         Returns:
             Formatted filename string.
         """
-        return f"{message_id}-{date.strftime('%Y-%m-%d-%H:%M:%S')}.ogg"
+        return f"{message_id}_{date.strftime('%Y-%m-%d_%H-%M-%S')}.ogg"
 
     def get_filepath(self, message_id: int, date: datetime) -> Path:
         """
@@ -657,16 +666,21 @@ class VoiceScraper:
 # MAIN ENTRY POINT
 # =============================================================================
 
-async def main(channel_id: int) -> int:
+async def main() -> int:
     """
     Main entry point for the voice scraper.
 
-    Args:
-        channel_id: Numeric Telegram channel ID.
+    Uses CHANNEL_ID variable defined at the top of this file.
 
     Returns:
         Exit code (0 for success, 1 for failure).
     """
+    if CHANNEL_ID == -1001234567890:
+        logger.warning(
+            "Using default CHANNEL_ID. Edit the CHANNEL_ID variable "
+            "at the top of this file to set your target channel."
+        )
+
     try:
         config = Config.from_env()
     except ValueError as e:
@@ -677,7 +691,7 @@ async def main(channel_id: int) -> int:
 
     try:
         await scraper.connect()
-        await scraper.scrape_channel(channel_id)
+        await scraper.scrape_channel(CHANNEL_ID)
         return 0
     except KeyboardInterrupt:
         logger.info("Interrupted by user, shutting down gracefully...")
@@ -689,35 +703,5 @@ async def main(channel_id: int) -> int:
         await scraper.disconnect()
 
 
-def cli() -> None:
-    """Command-line interface entry point."""
-    if len(sys.argv) != 2:
-        print("Telegram Voice Message Scraper")
-        print()
-        print("Usage: python voice_scraper.py <channel_id>")
-        print()
-        print("Arguments:")
-        print("  channel_id    Numeric Telegram channel ID")
-        print("                Example: -1001234567890")
-        print()
-        print("Environment variables (or .env file):")
-        print("  API_ID        Telegram API ID (required)")
-        print("  API_HASH      Telegram API Hash (required)")
-        print("  SESSION_NAME  Session name (default: voice_scraper_session)")
-        print("  DOWNLOAD_DIR  Download directory (default: voice_messages)")
-        print()
-        print("Get API credentials at: https://my.telegram.org/apps")
-        sys.exit(1)
-
-    try:
-        channel_id = int(sys.argv[1])
-    except ValueError:
-        logger.error("Channel ID must be a numeric value (e.g., -1001234567890)")
-        sys.exit(1)
-
-    exit_code = asyncio.run(main(channel_id))
-    sys.exit(exit_code)
-
-
 if __name__ == "__main__":
-    cli()
+    sys.exit(asyncio.run(main()))
